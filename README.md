@@ -10,6 +10,10 @@ The directories:
 
 - CMake ≥ 3.16, C++20 compiler (GCC, Clang, or MSVC)
 
+## Report
+The final report file can be found [here](docs/report.pdf).
+
+
 ## Build
 
 ```bash

@@ -11,10 +11,11 @@ namespace solution {
 
     constexpr size_t N_SLOTS = 6;
     constexpr size_t N_PER_SAMPLE = 3;
+    constexpr size_t N_COMBOS = 20;
 
     using Candidates = std::vector<std::pair<std::array<int, N_SLOTS>, long double>>;
 
-    constexpr std::array<std::array<int, N_PER_SAMPLE>, 20> COMBOS = {{
+    constexpr std::array<std::array<int, N_PER_SAMPLE>, N_COMBOS> COMBOS = {{
         {{0,1,2}}, {{0,1,3}}, {{0,1,4}}, {{0,1,5}},
         {{0,2,3}}, {{0,2,4}}, {{0,2,5}},
         {{0,3,4}}, {{0,3,5}}, 

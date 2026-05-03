@@ -14,6 +14,15 @@ namespace {
 
     using namespace solution;
 
+    constexpr auto PRECOMPUTED_LOGS = [] {
+        std::array<long double, N_COMBOS + 1> logs;
+        logs[0] = -std::numeric_limits<long double>::infinity();  // This won't be used in practice.
+        for (size_t c = 1; c <= N_COMBOS; ++c) {
+            logs[c] = std::log(static_cast<long double>(c) / static_cast<long double>(N_COMBOS));
+        }
+        return logs;
+    }();
+
     int count_subsequences(const std::array<int, N_SLOTS>& S, const Observation& O) {
         int count = 0;
         for (const auto& combo : COMBOS) {
@@ -40,17 +49,18 @@ namespace solution {
         const std::map<Observation, int>& obs_counts, 
         const std::vector<int>& alphabet
     ) {
-        // A collection of {sequence, likelihood}
-        Candidates candidates;
-        long double total_likelihood = 0.;
-
         // Iterate through alphabet^6
         int n = alphabet.size();
         if (n > N_SLOTS) {
-            std::cerr << "Error: Impossible to have more than " << std::to_string(N_SLOTS) << "unique numbers" << std::endl;
+            std::string msg = "Error: Impossible to have more than " + std::to_string(N_SLOTS) + "unique numbers.";
+            throw std::runtime_error(msg);
         }
         int total_permutations = std::pow(n, N_SLOTS);
 
+        // A collection of {sequence, likelihood}
+        Candidates candidates;
+        long double total_likelihood = 0.;
+        
         for (int i = 0; i < total_permutations; ++i) {
             std::array<int, N_SLOTS> S;
             int temp = i;
@@ -59,7 +69,7 @@ namespace solution {
                 temp /= n;
             }
 
-            long double likelihood = 1.;
+            long double log_likelihood = 0.;
             bool possible = true;
             for (const auto& [obs, weight] : obs_counts) {
                 int c = count_subsequences(S, obs);
@@ -68,10 +78,12 @@ namespace solution {
                     break;
                 }
                 // Likelihood = product of (count / 20)^ weight
-                likelihood *= std::pow(static_cast<long double>(c) / 20., weight);
+                // Therefore, log_likelihood = sum of (weight * log(count / 20)
+                log_likelihood += weight * PRECOMPUTED_LOGS[c];
             }
 
             if (possible) {
+                long double likelihood = std::exp(log_likelihood);
                 candidates.push_back({S, likelihood});
                 total_likelihood += likelihood;
             }
@@ -82,7 +94,8 @@ namespace solution {
             return a.second > b.second;
         });
 
-        // Normalize the likelihood to obtain the probabilities
+        // Normalize the likelihood to obtain the posterior probabilities
+        // and restore 1-indexing
         if (total_likelihood > 0.) {
             for (auto& cand: candidates) {
                 for (auto& slot: cand.first) {
