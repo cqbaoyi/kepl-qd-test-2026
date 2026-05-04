@@ -82,3 +82,13 @@ TEST(SolverTest, TestCase2) {
         {{9, 9, 9, 9, 9, 9}, 1.0000000000e+00}
     });
 }
+
+
+TEST(SolverTest, TestCase3) {
+    // The ground truth is [1, 2, 3, 4, 5, 6]
+    std::string path = "tests/test_case_3.txt";
+
+    verify_candidates(path, {
+        {{1, 2, 3, 4, 5, 6}, 1.0000000000e+00}
+    });
+}

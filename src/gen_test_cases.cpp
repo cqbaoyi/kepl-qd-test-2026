@@ -69,6 +69,8 @@ int main(int argc, char* argv[]) {
 
     // Sample from S while preserving the original relative order
     std::array<int, N_SLOTS> idx = {0, 1, 2, 3, 4, 5};
+    // Note that in some cases, one can make a perfect deduction without making 100 observations.
+    // But this is not important in this file.
     for (size_t i = 0; i < 100; ++i) {
         auto copy_idx = idx;
         std::shuffle(copy_idx.begin(), copy_idx.end(), gen);

@@ -18,7 +18,7 @@ in a fixed number of cages based on observed triplets.
 Define a hidden sequence $S = [s_1, s_2, \dots, s_K]$ of length $K=6$ 
 over an alphabet $\Sigma$ of size 30. 
 We are given a set of observations $D = \{O_1, O_2, \dots, O_m\}$, 
-where each $O_i$ is a subsequence of length $L=3$.
+where each $O_i$ is a subsequence of length $L=3$ and $1 \le m \le 100$.
 
 There are $\binom{K}{L} = 20$ possible ways to select $L$ cages. 
 Each specific combination of indices $(i, j, k)$ 
@@ -44,11 +44,11 @@ If $O$ is not a subsequence of $S$, $P(O | S) = 0$.
     Each of the 30 species is equally likely to occupy any cage. 
     This justifies a uniform prior where every sequence $S \in \Sigma^K$ starts with a probability of $1/30^K$.
     \item \textbf{Effective Alphabet}: 
-    While $30^K$ sequences are possible, 
-    the probability of a cage never being sampled in 100 trials is 
-    $\left( \frac{1}{2} \right)^{100} \approx 7.9 \times 10^{-31}$. 
-    I therefore assume the 6 numbers belong to the set of species $\Sigma_{obs}$ 
-    actually present in the input file.
+    The probability of a cage never being sampled in $m$ trials is 
+    $\left( \frac{1}{2} \right)^{m}$.
+    If $m=100$, the probability drops to approximately $7.9 \times 10^{-31}$. 
+    I therefore assume every cage's number, belonging to $\Sigma_{obs}$, 
+    is present in the input file at least once.
 \end{enumerate}
 
 \section{Algorithm Description}
