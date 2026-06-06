@@ -14,26 +14,17 @@ namespace {
 
     using namespace solution;
 
-    constexpr auto PRECOMPUTED_LOGS = [] {
-        std::array<long double, N_COMBOS + 1> logs;
-        logs[0] = -std::numeric_limits<long double>::infinity();  // This won't be used in practice.
-        for (size_t c = 1; c <= N_COMBOS; ++c) {
-            logs[c] = std::log(static_cast<long double>(c) / static_cast<long double>(N_COMBOS));
-        }
-        return logs;
-    }();
-
     int count_subsequences(const std::array<int, N_SLOTS>& S, const Observation& O) {
         int count = 0;
         for (const auto& combo : COMBOS) {
-            bool matches = true;
+            bool match = true;
             for (size_t k = 0; k < N_PER_SAMPLE; ++k) {
                 if (S[combo[k]] != O.elements_[k]) {
-                    matches = false;
+                    match = false;
                     break;
                 }
             }
-            if (matches) {
+            if (match) {
                 ++count;
             }
         }
@@ -47,20 +38,25 @@ namespace solution {
 
     Candidates solve(
         const std::map<Observation, int>& obs_counts, 
-        const std::vector<int>& alphabet
+        std::set<int> alphabet_set
     ) {
-        // Iterate through alphabet^6
-        int n = alphabet.size();
-        if (n > N_SLOTS) {
-            std::string msg = "Error: Impossible to have more than " + std::to_string(N_SLOTS) + "unique numbers.";
-            throw std::runtime_error(msg);
-        }
-        int total_permutations = std::pow(n, N_SLOTS);
-
-        // A collection of {sequence, likelihood}
+        // A collection of {sequence, log_likelihood}
         Candidates candidates;
-        long double total_likelihood = 0.;
         
+        auto n_seen_species = alphabet_set.size();
+        if (n_seen_species > N_SLOTS)
+            return candidates;
+        
+        // Insert a generic unseen species
+        if (n_seen_species < N_SLOTS)    
+            alphabet_set.insert(0);
+        
+        std::vector<int> alphabet(alphabet_set.begin(), alphabet_set.end());
+        int n = alphabet.size();
+        int total_permutations = 1;
+        for (size_t k = 0; k < N_SLOTS; ++k) 
+            total_permutations *= n;
+
         for (int i = 0; i < total_permutations; ++i) {
             std::array<int, N_SLOTS> S;
             int temp = i;
@@ -78,32 +74,36 @@ namespace solution {
                     break;
                 }
                 // Likelihood = product of (count / 20)^ weight
-                // Therefore, log_likelihood = sum of (weight * log(count / 20)
-                log_likelihood += weight * PRECOMPUTED_LOGS[c];
+                // log(likelihood) = weight * log(count / 20), omitting 20
+                log_likelihood += weight * std::log(static_cast<long double>(c));
             }
 
             if (possible) {
-                long double likelihood = std::exp(log_likelihood);
-                candidates.push_back({S, likelihood});
-                total_likelihood += likelihood;
+                int n_wild_slots = std::count(S.cbegin(), S.cend(), 0);
+                int n_unseen_species = N_SPECIES - n_seen_species;
+                // likelihood *= n_unseen_species ^ n_wild_slots
+                if (n_wild_slots > 0)
+                    log_likelihood += static_cast<long double>(n_wild_slots) * std::log(static_cast<long double>(n_unseen_species));
+                candidates.push_back({S, log_likelihood});
             }
         }
 
-        // Sort by the descending order of the likelihood
+        if (candidates.empty())
+            return candidates;
+
+        // Sort by the descending order of the log_likelihood
         std::sort(candidates.begin(), candidates.end(), [](const auto& a, const auto& b){
             return a.second > b.second;
         });
 
         // Normalize the likelihood to obtain the posterior probabilities
-        // and restore 1-indexing
-        if (total_likelihood > 0.) {
-            for (auto& cand: candidates) {
-                for (auto& slot: cand.first) {
-                    ++slot;    // Convert to 1-indexed
-                }
-                cand.second /= total_likelihood;
-            }
-        }
+        long double maxlog = candidates.front().second;
+        long double sum = 0.0L;
+        for (const auto& c : candidates)
+            sum += std::exp(c.second - maxlog);
+        long double logZ = maxlog + std::log(sum);
+        for (auto& c : candidates) 
+            c.second = std::exp(c.second - logZ);
 
         return candidates;
     }

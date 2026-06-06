@@ -19,14 +19,13 @@ namespace solution {
     void load_file(
         const std::string& path, 
         std::map<Observation, int>& obs_counts,
-        std::vector<int>& alphabet
+        std::set<int>& alphabet
     ) {
         std::ifstream file(path);
         if (!file.is_open()) {
             throw std::runtime_error("Error: Cannot open the file!");
         }
 
-        std::set<int> alphabet_set;
         std::string line;
         while (std::getline(file, line)) {
             std::replace(line.begin(), line.end(), ',', ' ');
@@ -39,27 +38,29 @@ namespace solution {
                 }
             }
 
-            // File lines use 1-based animal ids; solver uses 0-based indices.
-            for (size_t i = 0; i < N_PER_SAMPLE; ++i) {
-                --o.elements_[i];
-            }
-
             ++obs_counts[o];
             for (size_t i = 0; i < N_PER_SAMPLE; ++i) {
-                alphabet_set.insert(o.elements_[i]);
+                alphabet.insert(o.elements_[i]);
             }
         }
-
-        alphabet.assign(alphabet_set.begin(), alphabet_set.end());
     }
 
 
     void output(const Candidates& candidates) {
+        if (candidates.empty()) {
+            std::cout << "Not found any probably because of inconsistent input data." << std::endl;
+            return;
+        }
+
         std::cout << std::setprecision(10);
         for (const auto& cand: candidates) {
             std::cout << "[";
             for (size_t i = 0; i < N_SLOTS; ++i) {
-                std::cout << cand.first[i];
+                if (cand.first[i] == 0) {
+                    std::cout << "*";
+                } else {
+                    std::cout << cand.first[i];
+                }
                 if (i + 1 < N_SLOTS) {
                     std::cout << ", ";
                 }

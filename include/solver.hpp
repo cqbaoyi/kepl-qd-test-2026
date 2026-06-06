@@ -4,7 +4,7 @@
 #pragma once
 
 #include <map>
-#include <vector>
+#include <set>
 
 #include "constants.hpp"
 #include "observation.hpp"
@@ -12,8 +12,9 @@
 
 namespace solution {
 
-Candidates solve(
-    const std::map<Observation, int>& obs_count,
-    const std::vector<int>& alphabet);
+    Candidates solve(
+        const std::map<Observation, int>& obs_count,
+        std::set<int> alphabet
+    );
 
 }  // namespace solution

@@ -3,7 +3,7 @@
  */
 #include <iostream>
 #include <map>
-#include <vector>
+#include <set>
 
 #include "io.hpp"
 #include "solver.hpp"
@@ -17,7 +17,7 @@ int main(int argc, char* argv[]) {
 
     try {
         std::map<solution::Observation, int> obs_counts;
-        std::vector<int> alphabet;
+        std::set<int> alphabet;
         solution::load_file(argv[1], obs_counts, alphabet);
         auto candidates = solution::solve(obs_counts, alphabet);
         solution::output(candidates);

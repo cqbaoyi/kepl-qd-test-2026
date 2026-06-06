@@ -4,6 +4,7 @@
 #pragma once
 
 #include <array>
+#include <vector>
 #include <utility>
 
 
@@ -12,6 +13,7 @@ namespace solution {
     constexpr size_t N_SLOTS = 6;
     constexpr size_t N_PER_SAMPLE = 3;
     constexpr size_t N_COMBOS = 20;
+    constexpr size_t N_SPECIES = 30;
 
     using Candidates = std::vector<std::pair<std::array<int, N_SLOTS>, long double>>;
 
